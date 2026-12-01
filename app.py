@@ -1,12 +1,10 @@
 import os
 from datetime import timedelta
 from functools import wraps
-
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager, create_access_token, get_jwt, get_jwt_identity, jwt_required
 from werkzeug.security import check_password_hash, generate_password_hash
-
 from database import conectar_bd
 
 

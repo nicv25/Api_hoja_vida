@@ -2,11 +2,8 @@
 # Crea una cuenta con rol reclutador. El reclutador NO se registra desde el formulario público,
 # por eso se crea con este programa independiente, ejecutado desde la terminal:
 #   python crear_admin.py
-
 from getpass import getpass
-
 from werkzeug.security import generate_password_hash
-
 from app import validar_datos_registro
 from database import conectar_bd
 
