@@ -147,6 +147,9 @@ def inicio():
 
 ### RUTAS PARA REGISTRO DE USUARIO Y LOGIN
 
+# Roles que se pueden elegir al registrarse (mismos valores del ENUM de la tabla usuarios)
+ROLES_PERMITIDOS = ["aprendiz", "reclutador"]
+
 """VALIDAR LOS DATOS DEL REGISTRO DE USUARIO"""
 
 def validar_datos_registro(datos):
@@ -165,6 +168,10 @@ def validar_datos_registro(datos):
     #Validar que la contraseña contenga al menos una letra mayúscula, una letra minúscula y un número
     if not (any(c.isupper() for c in password) and any(c.islower() for c in password) and any(c.isdigit() for c in password)):
         return {"mensaje": "La contraseña debe contener al menos una letra mayúscula, una letra minúscula y un número"}
+
+    #Validar que el rol sea uno de los permitidos (si no se envía, se registra como aprendiz)
+    if datos.get("rol", "aprendiz") not in ROLES_PERMITIDOS:
+        return {"mensaje": "El rol debe ser aprendiz o reclutador"}
 
     return None
 
@@ -187,6 +194,7 @@ def registro_usuario():
 
         nombre = datos["nombre"].strip()
         correo = datos["correo"].strip().lower()
+        rol = datos.get("rol", "aprendiz")
 
         conexion = conectar_bd()
         cursor = conexion.cursor()
@@ -202,16 +210,16 @@ def registro_usuario():
 
         """REGISTRAR EL USUARIO"""
 
-        # El registro público siempre crea un aprendiz y la contraseña se guarda como hash
+        # El usuario se registra con el rol elegido y la contraseña se guarda como hash
         password_hash = generate_password_hash(datos["password"])
 
-        sql = "INSERT INTO usuarios (nombre, correo, password, rol, estado) VALUES (%s, %s, %s, 'aprendiz', 1)"
-        cursor.execute(sql, (nombre, correo, password_hash))
+        sql = "INSERT INTO usuarios (nombre, correo, password, rol, estado) VALUES (%s, %s, %s, %s, 1)"
+        cursor.execute(sql, (nombre, correo, password_hash, rol))
         conexion.commit()
 
         id_generado = cursor.lastrowid
 
-        return jsonify({"mensaje": "Usuario registrado correctamente", "id": id_generado}), 201
+        return jsonify({"mensaje": "Usuario registrado correctamente", "id": id_generado, "rol": rol}), 201
 
     except Exception as error:
         if conexion:
